@@ -62,24 +62,39 @@ class spiralwatchView extends WatchUi.WatchFace {
 
         // Get time
         var clockTime = System.getClockTime();
-        var settings = System.getDeviceSettings();
 
-        dc.setPenWidth(3);
+        var rings = 3;
+
+        dc.setPenWidth(4);
         var secondsFraction = clockTime.sec.toFloat() / 60;
         var minutesFraction = (clockTime.min.toFloat() + secondsFraction) / 60;
         var hourFraction = (clockTime.hour.toFloat() + minutesFraction) / 12;
-        self.drawLineSegment(dc, 0, 1.toFloat()/3, hourFraction);
-        self.drawLineSegment(dc, 1.toFloat()/3, 2.toFloat()/3, minutesFraction);
-        self.drawClockwiseArcWrapper(dc, 1.toFloat()/3, hourFraction, minutesFraction);
+        self.drawLineSegment(dc, 0, 1.toFloat()/rings, hourFraction);
+        self.drawLineSegment(dc, 1.toFloat()/rings, 2.toFloat()/rings, minutesFraction);
+        self.drawClockwiseArcWrapper(dc, 1.toFloat()/rings, hourFraction, minutesFraction);
+
+        //Seconds
+        // self.drawLineSegment(dc, 2.toFloat()/rings, 3.toFloat()/rings, secondsFraction);
+        // self.drawClockwiseArcWrapper(dc, 2.toFloat()/rings, minutesFraction, secondsFraction);
 
         // Steps - comment out for seconds
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
         var activityInfo = ActivityMonitor.getInfo();
-        secondsFraction = activityInfo.steps.toFloat() / activityInfo.stepGoal;
+        var stepsFraction = activityInfo.steps.toFloat() / activityInfo.stepGoal;
+        if (stepsFraction > 1) {
+            dc.setPenWidth(dc.getWidth() / (2 * rings));
+            dc.drawCircle(dc.getWidth() / 2, dc.getWidth() / 2, 2.5 * (dc.getWidth() / 2) / rings);
+            // hacky tidying around the edge
+            dc.drawCircle(dc.getWidth() / 2, dc.getWidth() / 2, dc.getWidth() / 2);
+            dc.setPenWidth(4);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        }
+        self.drawClockwiseArcWrapper(dc, 2.toFloat()/rings, minutesFraction, stepsFraction);
+        // if (stepsFraction > 1) {
+        //     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        // }
+        self.drawLineSegment(dc, 2.toFloat()/rings, 1, stepsFraction);
 
-        //Seconds
-        self.drawLineSegment(dc, 2.toFloat()/3, 1, secondsFraction);
-        self.drawClockwiseArcWrapper(dc, 2.toFloat()/3, minutesFraction, secondsFraction);
 
 
         // var is24 = settings.is24Hour;
