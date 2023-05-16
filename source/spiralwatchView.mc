@@ -45,14 +45,15 @@ class spiralwatchView extends WatchUi.WatchFace {
         dc.drawLine(start_x, start_y, end_x, end_y);
     }
 
-    function drawClockwiseArcWrapper(dc, radiusFrac, startAngleFrac, endAngleFrac) {
+    function drawArcWrapper(dc, radiusFrac, startAngleFrac, endAngleFrac, orientation) {
         var mid = dc.getWidth() / 2;
+        var r = radiusFrac * mid;
         var startRads = radsAnticlockwiseFrom3(startAngleFrac);
         var endRads = radsAnticlockwiseFrom3(endAngleFrac);
-        // TODO: don't do this if the angle is so small, the hands are touching. Then
-        // we draw what looks like a complete circle intersecting them, and it looks
-        // wrong
-        dc.drawArc(mid, mid, radiusFrac * mid, Graphics.ARC_CLOCKWISE, Math.toDegrees(startRads), Math.toDegrees(endRads));
+        // TODO: adjust based on thickness
+        if ((r * (startRads - endRads)).abs() > 4) {
+            dc.drawArc(mid, mid, r, orientation, Math.toDegrees(startRads), Math.toDegrees(endRads));
+        }
     }
 
     // Update the view
@@ -64,40 +65,35 @@ class spiralwatchView extends WatchUi.WatchFace {
         dc.clear();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
 
-        // Get time
         var clockTime = System.getClockTime();
-
         var rings = 3;
+        var orientation = Graphics.ARC_COUNTER_CLOCKWISE;
+        var thickness = 5; // TODO: adjust based on screen resolution?
 
-        dc.setPenWidth(4);
+        dc.setPenWidth(thickness);
         var secondsFraction = clockTime.sec.toFloat() / 60;
         var minutesFraction = (clockTime.min.toFloat() + secondsFraction) / 60;
         var hourFraction = (clockTime.hour.toFloat() + minutesFraction) / 12;
         self.drawLineSegment(dc, 0, 1.toFloat()/rings, hourFraction);
         self.drawLineSegment(dc, 1.toFloat()/rings, 2.toFloat()/rings, minutesFraction);
-        self.drawClockwiseArcWrapper(dc, 1.toFloat()/rings, hourFraction, minutesFraction);
+        self.drawArcWrapper(dc, 1.toFloat()/rings, hourFraction, minutesFraction, orientation);
 
         //Seconds
         // self.drawLineSegment(dc, 2.toFloat()/rings, 3.toFloat()/rings, secondsFraction);
-        // self.drawClockwiseArcWrapper(dc, 2.toFloat()/rings, minutesFraction, secondsFraction);
+        // self.drawArcWrapper(dc, 2.toFloat()/rings, minutesFraction, secondsFraction);
 
         // Steps - comment out for seconds
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
         var activityInfo = ActivityMonitor.getInfo();
         var stepsFraction = activityInfo.steps.toFloat() / activityInfo.stepGoal;
-        if (stepsFraction > 1) {
-            dc.setPenWidth(dc.getWidth() / (2 * rings));
-            dc.drawCircle(dc.getWidth() / 2, dc.getWidth() / 2, 2.5 * (dc.getWidth() / 2) / rings);
-            // hacky tidying around the edge
-            dc.drawCircle(dc.getWidth() / 2, dc.getWidth() / 2, dc.getWidth() / 2);
-            dc.setPenWidth(4);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        }
-        self.drawClockwiseArcWrapper(dc, 2.toFloat()/rings, minutesFraction, stepsFraction);
-        // if (stepsFraction > 1) {
-        //     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        // }
+        self.drawArcWrapper(dc, 2.toFloat()/rings, minutesFraction, stepsFraction, orientation);
+        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
         self.drawLineSegment(dc, 2.toFloat()/rings, 1, stepsFraction);
+        dc.setPenWidth(thickness * 2); //half will be off screen
+        self.drawArcWrapper(dc, 1, stepsFraction, 0, orientation);
+        if (stepsFraction > 1) {
+            var r = dc.getWidth() / 2;
+            dc.drawCircle(r, r, r);
+        }
 
     }
 
