@@ -30,17 +30,18 @@ class spiralwatchView extends WatchUi.WatchFace {
     }
 
     // angleFrac e.g. 0 for "12 o clock", 0.25 for "3 o clock"
-    // TODO: handle line not quite vertical for angelFrac=0
     function drawLineSegment(dc, startFrac as Lang.Numeric, endFrac as Lang.Numeric, angleFrac as Lang.Numeric) {
         var radsClockwiseFrom12 = 2 * Math.PI * angleFrac;
         var angle = -self.radsAnticlockwiseFrom3(angleFrac);
         var mid = dc.getWidth() / 2;
         var start_radius = mid * startFrac;
         var end_radius = mid * endFrac;
-        var start_x = mid + start_radius * Math.cos(angle);
-        var start_y = mid + start_radius * Math.sin(angle);
-        var end_x = mid + end_radius * Math.cos(angle);
-        var end_y = mid + end_radius * Math.sin(angle);
+        // Rounding avoids float-based off-by-one errors, most noticeable when step
+        // count is zero but the line is one pixel off vertical
+        var start_x = Math.round(mid + start_radius * Math.cos(angle));
+        var start_y = Math.round(mid + start_radius * Math.sin(angle));
+        var end_x = Math.round(mid + end_radius * Math.cos(angle));
+        var end_y = Math.round(mid + end_radius * Math.sin(angle));
         dc.drawLine(start_x, start_y, end_x, end_y);
     }
 
@@ -48,6 +49,9 @@ class spiralwatchView extends WatchUi.WatchFace {
         var mid = dc.getWidth() / 2;
         var startRads = radsAnticlockwiseFrom3(startAngleFrac);
         var endRads = radsAnticlockwiseFrom3(endAngleFrac);
+        // TODO: don't do this if the angle is so small, the hands are touching. Then
+        // we draw what looks like a complete circle intersecting them, and it looks
+        // wrong
         dc.drawArc(mid, mid, radiusFrac * mid, Graphics.ARC_CLOCKWISE, Math.toDegrees(startRads), Math.toDegrees(endRads));
     }
 
@@ -95,81 +99,6 @@ class spiralwatchView extends WatchUi.WatchFace {
         // }
         self.drawLineSegment(dc, 2.toFloat()/rings, 1, stepsFraction);
 
-
-
-        // var is24 = settings.is24Hour;
-        // var hr = clockTime.hour;
-        // if (!is24) {
-        //     if (hr >= 12) {
-        //         hr -= 12;
-        //     }
-        //     if (hr == 0) {
-        //         hr = 12;
-        //     }
-        // }
-        // var mins = clockTime.min;
-        
-        // // Draw circles for hours
-        // var hoursCircles = is24 ? 5 : 4;
-        // for (var i = 0; i < hoursCircles; i++) {
-        //     var x = right - (dotswidth / (hoursCircles - 1)) * i;
-        //     var y = ymid - voffset;
-        //     if (hr & Math.pow(2, i).toNumber()) {
-        //         dc.fillCircle(x, y, circleSize);
-        //     }
-        //     else {
-        //         dc.drawCircle(x, y, circleSize);
-        //     }
-        // }
-
-        // // Draw circles for minutes
-        // for (var i = 0; i < 6; i++) {
-        //     var x = right - (dotswidth / 5) * i;
-        //     var y = ymid + voffset;
-        //     if (mins & Math.pow(2, i).toNumber()) {
-        //         dc.fillCircle(x, y, circleSize);
-        //     }
-        //     else {
-        //         dc.drawCircle(x, y, circleSize);
-        //     }
-        // }
-
-        // if (settings.notificationCount >= 1) {
-        //     var speechBubbleYOffset = screenh * 0.08;
-        //     var speechBubbleHeight = 18;
-        //     dc.fillRoundedRectangle(xmid - 13, speechBubbleYOffset, 26, speechBubbleHeight, 2);
-        //     var bottomOfSpeechBubble = speechBubbleYOffset + speechBubbleHeight;
-        //     dc.fillPolygon([[xmid, bottomOfSpeechBubble], [xmid - 9, bottomOfSpeechBubble], [xmid - 9, bottomOfSpeechBubble + 4]]);
-        //     dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        //     dc.fillCircle(xmid - 5, speechBubbleYOffset + speechBubbleHeight / 2, 1);
-        //     dc.fillCircle(xmid    , speechBubbleYOffset + speechBubbleHeight / 2, 1);
-        //     dc.fillCircle(xmid + 5, speechBubbleYOffset + speechBubbleHeight / 2, 1);
-        //     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        // }
-
-        // // Show battery indicator
-        // var batt = System.getSystemStats().battery;
-        // if (batt <= 20) {
-        //     var hsize = 20; // Battery body width
-        //     var vsize = 12; // Battery body height
-        //     var ytop = screenh * 0.85; // y coord of top of battery
-        //     var xleft = xmid - hsize / 2; // x coord of left of battery
-
-        //     // Battery outline
-        //     dc.drawRectangle(xleft, ytop, hsize, vsize);
-
-        //     // Battery pointy bit
-        //     dc.fillRectangle(xmid + hsize / 2, ytop + 2, 2, vsize - 4);
-
-        //     // Battery fill
-        //     if (batt <= 10) {
-        //         dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
-        //     }
-        //     else {
-        //         dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-        //     }
-        //     dc.fillRectangle(xleft + 2, ytop + 2, hsize - 4, vsize - 4);
-        // }
     }
 
     // Called when this View is removed from the screen. Save the
