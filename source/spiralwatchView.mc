@@ -51,7 +51,7 @@ class spiralwatchView extends WatchUi.WatchFace {
         var startRads = radsAnticlockwiseFrom3(startAngleFrac);
         var endRads = radsAnticlockwiseFrom3(endAngleFrac);
         // TODO: adjust based on thickness
-        if ((r * (startRads - endRads)).abs() > 4) {
+        if ((r * (startRads - endRads)).abs() > 5) {
             dc.drawArc(mid, mid, r, orientation, Math.toDegrees(startRads), Math.toDegrees(endRads));
         }
     }
@@ -73,7 +73,11 @@ class spiralwatchView extends WatchUi.WatchFace {
         dc.setPenWidth(thickness);
         var secondsFraction = clockTime.sec.toFloat() / 60;
         var minutesFraction = (clockTime.min.toFloat() + secondsFraction) / 60;
-        var hourFraction = (clockTime.hour.toFloat() + minutesFraction) / 12;
+        // % 12 ensures hourFraction < 1 during the afternoon. Without this, line
+        // segments appear in the right place, but logic for telling whether the hour
+        // and minute hands are touching becomes fiddly, because their angles are 2pi
+        // apart rather than close to 0.
+        var hourFraction = ((clockTime.hour % 12).toFloat() + minutesFraction) / 12;
         self.drawLineSegment(dc, 0, 1.toFloat()/rings, hourFraction);
         self.drawLineSegment(dc, 1.toFloat()/rings, 2.toFloat()/rings, minutesFraction);
         self.drawArcWrapper(dc, 1.toFloat()/rings, hourFraction, minutesFraction, orientation);
