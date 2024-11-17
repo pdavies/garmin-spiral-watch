@@ -66,7 +66,13 @@ class spiralwatchView extends WatchUi.WatchFace {
         // Setting color both before and after clearing the screen fixes it.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+
+        var batt = System.getSystemStats().battery;
+        if (batt <= 15) {
+            dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_BLACK);
+        } else {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        }
 
         var clockTime = System.getClockTime();
         var r = dc.getWidth() / 2;
